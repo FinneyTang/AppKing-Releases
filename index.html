@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f6f2">
+  <title>AppKing 在线试用版</title>
+  <script>
+    document.documentElement.dataset.layout = new URLSearchParams(location.search).get('layout') === 'desktop' ? 'desktop' : 'phone';
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f4f6f2;
+      --surface: #fff;
+      --ink: #18251e;
+      --muted: #53635a;
+      --line: #e0e6de;
+      --lime: #d7f0a5;
+      --forest: #173d2e;
+      --accent: #2e664d;
+      --tint: #e8f1e9;
+      --type-meta: 12px;
+      --type-control: 13px;
+      --type-body: 14px;
+      font-family: 'Noto Sans SC', 'PingFang SC', 'Noto Sans CJK SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      font-synthesis: none;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 280px; container: appking / inline-size; }
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline: 2px solid #53745c; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .shell { width: min(1192px, calc(100% - 72px)); margin: 0 auto; padding-bottom: 18px; }
+    .masthead { min-height: 72px; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 10px; }
+    .masthead > details { grid-column: 3; }
+    .panel-title, .preview-actions, .helper, .form-actions { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { position: relative; width: 35px; height: 35px; border-radius: 11px; display: grid; place-items: center; color: var(--lime); background: linear-gradient(150deg, #285743, #152f24); font-size: 23px; line-height: 1; }
+    .brand-mark::after { content: ''; position: absolute; top: 8px; right: 7px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+    details { position: relative; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    .ui-icon { position: relative; display: inline-block; width: 16px; height: 16px; flex: 0 0 auto; color: inherit; }
+    .ui-icon::before, .ui-icon::after { position: absolute; content: ''; }
+    .ui-icon.plus::before, .ui-icon.plus::after { background: currentColor; border-radius: 2px; }
+    .ui-icon.plus::before { inset: 7px 3px; }
+    .ui-icon.plus::after { inset: 3px 7px; }
+    .ui-icon.chevron::before { width: 7px; height: 7px; right: 5px; top: 4px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+    .ui-icon.send-arrow::before { width: 8px; height: 8px; left: 4px; top: 4px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; transform: rotate(45deg); }
+    .ui-icon.send-arrow::after { left: 7.25px; top: 4px; width: 1.5px; height: 10px; border-radius: 2px; background: currentColor; }
+    .ui-icon.more::before { width: 3px; height: 3px; left: 6.5px; top: 6.5px; border-radius: 50%; background: currentColor; box-shadow: -5px 0, 5px 0; }
+    .ui-icon.apps::before { inset: 4px 2px 2px 5px; border: 1.5px solid currentColor; border-radius: 3px; }
+    .ui-icon.apps::after { inset: 1px 5px 5px 2px; border: solid currentColor; border-width: 1.5px 0 0 1.5px; border-radius: 3px 0 0 0; }
+    .ui-icon.chat::before { inset: 2px 1px 4px; border: 1.5px solid currentColor; border-radius: 4px; }
+    .ui-icon.chat::after { width: 5px; height: 5px; bottom: 2px; left: 5px; background: linear-gradient(135deg, transparent 43%, currentColor 44% 63%, transparent 64%); }
+    .ui-icon.device::before { inset: 0 3px; border: 1.5px solid currentColor; border-radius: 3px; }
+    .ui-icon.device::after { width: 4px; height: 1px; bottom: 3px; left: 6px; background: currentColor; }
+    .ui-icon.add-home { width: 18px; height: 18px; }
+    .ui-icon.add-home::before { inset: 1px 6px 1px 2px; border: 1.5px solid currentColor; border-radius: 3px; }
+    .ui-icon.add-home::after { left: 5px; bottom: 4px; width: 4px; height: 1px; border-radius: 1px; background: currentColor; }
+    .add-home .add-mark { position: absolute; right: 0; bottom: 0; z-index: 1; width: 9px; height: 9px; border-radius: 3px; background: linear-gradient(currentColor, currentColor) center / 6px 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 6px no-repeat, var(--install-surface); }
+    .demo-summary { display: grid; place-items: center; cursor: pointer; width: 42px; height: 42px; border-radius: 50%; border: 1px solid #dce0d3; font-size: 20px; line-height: 1; }
+    .demo-summary:hover { background: #e9ebdf; }
+    .demo-menu { position: absolute; z-index: 5; right: 0; top: 49px; width: 178px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 24px #15221714; }
+    .demo-menu button { width: 100%; min-height: 44px; text-align: left; background: transparent; border: 0; border-radius: 8px; padding: 8px 10px; color: var(--ink); font-size: 13px; }
+    .demo-menu button:hover { background: var(--paper); }
+    .library-open[aria-pressed="true"] { color: var(--forest); }
+    .project-context { min-width: 0; color: var(--forest); font-size: 14px; text-align: center; }
+    .project-context strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .library { min-height: 470px; padding: clamp(20px, 5vw, 58px); background: var(--surface); border: 1px solid var(--line); border-radius: 23px; box-shadow: 0 6px 32px #383b2010; }
+    .library-content { max-width: 710px; margin: auto; }
+    .library-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .library-heading h1 { margin: 0; font-size: clamp(29px, 6vw, 44px); letter-spacing: -.055em; }
+    .library-heading button { flex: 0 0 auto; }
+    .project-list { display: grid; gap: 10px; margin-top: 25px; }
+    .project-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 11px 13px; text-align: left; background: #fbfbf6; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+    .project-row:hover:not(:disabled) { background: #f0f4e8; border-color: #cbd9c3; }
+    .project-row[aria-current="true"] { background: #eef3e6; border-color: #ccdac3; }
+    .project-row:disabled { opacity: .6; }
+    .project-meta { display: grid; gap: 5px; min-width: 0; flex: 1; }
+    .project-meta strong { font-size: 15px; overflow-wrap: anywhere; }
+    .project-meta small { color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .project-arrow { flex: 0 0 auto; color: #486449; font-size: 18px; }
+    .library-empty { padding: 32px 16px; text-align: center; border: 1px dashed #d4decc; border-radius: 14px; color: var(--muted); background: #fafbf6; font-size: 14px; }
+    .workbench { display: grid; grid-template-columns: 1.03fr 1fr; min-height: 696px; background: var(--surface); border: 1px solid #e0e1d7; border-radius: 24px; overflow: hidden; box-shadow: 0 6px 32px #383b2010; }
+    .work-panel, .preview-panel { min-width: 0; display: flex; flex-direction: column; }
+    .work-panel { border-right: 1px solid var(--line); }
+    .panel-bar { padding: 14px 24px; min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--line); background: var(--surface); }
+    .panel-bar h2 { margin: 0; font-size: 14px; font-weight: 750; white-space: nowrap; }
+    .panel-symbol { display: inline-grid; place-items: center; width: 26px; height: 26px; color: #334832; background: #eef1e5; border-radius: 7px; font-size: 16px; }
+    .badge { border-radius: 6px; background: #f1f1e9; color: #545c50; font-size: 11px; font-weight: 650; padding: 5px 8px; white-space: nowrap; }
+    .scene-nav { display: none; }
+    .chat-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+    .welcome { padding: clamp(28px, 4vw, 55px) clamp(24px, 4.1vw, 52px) 26px; }
+    .hero-mark { display: grid; place-items: center; width: 65px; height: 65px; margin: 0 0 25px; border: 1px solid #dce6c3; border-radius: 22px; color: #33492d; background: #ebf4d6; transform: rotate(-7deg); }
+    .sparkle { position: relative; font-size: 33px; line-height: 1; }
+    .sparkle::before { content: '✦'; position: absolute; font-size: 13px; top: -1px; right: -10px; }
+    .welcome h1 { margin: 0 0 15px; font-size: clamp(33px, 3.28vw, 54px); line-height: 1.17; font-weight: 850; letter-spacing: -.065em; }
+    .example-area { margin-top: 33px; }
+    .example-button { width: 100%; min-height: 69px; margin-top: 9px; padding: 11px 13px; display: flex; align-items: center; gap: 13px; background: #fbfbf6; border: 1px solid #e6e8dd; border-radius: 14px; text-align: left; color: var(--ink); }
+    .example-button:hover { background: #f1f4e7; border-color: #dbe5cc; }
+    .example-button strong { font-size: 13px; }
+    .example-arrow { margin-left: auto; font-size: 20px; color: #40563a; }
+    .app-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 41px; height: 41px; background: var(--app-icon, #dcd4f7); border-radius: 12px; color: var(--app-ink, #4b3a72); }
+    .calendar-icon { width: 17px; height: 16px; position: relative; border: 1.7px solid currentColor; border-radius: 4px; box-shadow: inset 0 3.5px transparent; }
+    .calendar-icon::before { content: ''; position: absolute; inset: 3px 0 auto; border-top: 1.6px solid currentColor; }
+    .calendar-icon::after { content: ''; position: absolute; top: -4px; width: 2px; height: 5px; left: 3px; border-radius: 2px; background: currentColor; box-shadow: 7px 0 currentColor; }
+    .messages { display: flex; flex-direction: column; gap: 16px; padding: 21px clamp(18px, 3vw, 35px); max-height: 390px; overflow: auto; }
+    .message { align-self: flex-start; max-width: 100%; color: var(--ink); line-height: 1.65; font-size: 13px; overflow-wrap: anywhere; }
+    .message.user { align-self: flex-end; max-width: 87%; background: #eef2e5; border-radius: 15px 15px 4px 15px; padding: 11px 14px; white-space: pre-wrap; }
+    .response { display: flex; align-items: flex-start; gap: 9px; }
+    .response .brand-mark { width: 26px; height: 26px; border-radius: 8px; font-size: 17px; flex: 0 0 auto; }
+    .response .brand-mark::after { display: none; }
+    .response p { margin: 2px 0 6px; }
+    .message.error p { color: #8b302d; }
+    .result-card { display: flex; align-items: center; gap: 9px; margin: 0 clamp(18px, 3vw, 35px) 9px; min-width: 0; padding: 9px; border: 1px solid #e1e7d7; border-radius: 13px; background: #f7f9f0; }
+    .result-card .app-icon { width: 36px; height: 36px; border-radius: 10px; }
+    .result-meta { display: grid; gap: 3px; min-width: 0; }
+    .result-meta small { font-size: 10px; color: var(--muted); }
+    .result-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .result-card .secondary { margin-left: auto; flex: 0 0 auto; padding: 0 9px; font-size: 12px; }
+    .text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 8px; margin-left: -8px; border: 0; border-radius: 8px; background: transparent; color: #344e3a; font-weight: 750; font-size: 13px; }
+    .text-button:hover { background: #f0f2e8; }
+    .composer-wrap { margin-top: auto; padding: 14px clamp(18px, 3vw, 35px) 19px; }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 5px 7px; margin-bottom: 11px; }
+    .chip { min-height: 38px; border: 1px solid #e0e6d8; border-radius: 999px; color: #405440; background: #fafbf6; padding: 4px 11px; font-size: 11px; }
+    .chip:hover { background: #edf2e3; }
+    .composer { display: flex; align-items: flex-end; gap: 6px; min-width: 0; padding: 9px; border: 1px solid #dfe4d7; border-radius: 17px; background: #fff; box-shadow: 0 2px 8px #27351d07; }
+    .composer:focus-within { border-color: #899f77; }
+    .composer textarea { border: 0; outline: 0; min-width: 0; flex: 1; min-height: 44px; overflow: hidden; resize: none; padding: 10px 6px; color: var(--ink); background: transparent; font-size: 16px; line-height: 1.5; }
+    .composer textarea::placeholder { font-size: 14px; color: #636c60; }
+    .composer textarea:focus-visible { outline: none; }
+    .send { display: flex; gap: 7px; align-items: center; justify-content: center; min-height: 44px; border: 0; border-radius: 11px; padding: 0 15px; background: var(--lime); color: #273722; font-size: 13px; font-weight: 780; white-space: nowrap; }
+    .send:hover { background: #d9ee74; }
+    .send:disabled { background: #edefe5; color: #666e61; }
+    #send:disabled .send-arrow { width: 15px; height: 15px; border: 1.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .75s linear infinite; }
+    #send:disabled .send-arrow::before, #send:disabled .send-arrow::after { display: none; }
+    .helper { padding: 9px 2px 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .helper:empty, .device-note:has(#device-label:empty) { display: none; }
+    .helper.error { color: #8b302d; }
+    .preview-panel { background-color: #eef0e6; background-image: radial-gradient(#d4dbc8 1px, transparent 1px); background-size: 17px 17px; }
+    .preview-panel .panel-bar { background: #f7f8f1; }
+    .primary, .secondary, .danger { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid transparent; border-radius: 9px; min-height: 44px; padding: 0 13px; font-size: var(--type-control); font-weight: 650; }
+    .primary { background: var(--forest); color: #f4f8ee; }
+    .primary:hover { background: #33543b; }
+    .primary:disabled { background: #e9ecdf; color: #626b5c; border-color: #dfe4d7; }
+    .secondary { background: #f2f4eb; color: #33472f; border-color: #e4e8df; }
+    .secondary:hover { background: #e9eddf; }
+    .danger { background: #8e3630; color: white; }
+    .icon-button, .result-card .icon-button { position: relative; isolation: isolate; width: 44px; min-width: 44px; min-height: 44px; padding: 0; }
+    .primary.icon-button, .send.icon-button, .library-open.icon-button { background: transparent; border-color: transparent; }
+    .send.icon-button { color: #fff; }
+    .send.icon-button:disabled { color: #666e61; }
+    .primary.icon-button::before, .send.icon-button::before, .library-open.icon-button::before { content: ''; position: absolute; z-index: -1; inset: auto; top: 50%; left: 50%; width: 28px; height: 28px; translate: -50% -50%; border-radius: 7px; }
+    .primary.icon-button::before, .send.icon-button::before { background: var(--forest); }
+    .primary.icon-button:hover::before, .send.icon-button:hover::before { background: var(--accent); }
+    .primary.icon-button:disabled::before, .send.icon-button:disabled::before { background: #e8eee8; }
+    .library-open.icon-button:hover::before, .library-open.icon-button[aria-pressed="true"]::before { background: var(--tint); }
+    .install-button { --install-surface: #edf4ee; --install-border: #d8e6da; display: grid; place-items: center; border: 0; background: transparent; color: #2b5b44; }
+    .install-button::before { content: ''; position: absolute; z-index: -1; inset: 8px; border: 1px solid var(--install-border); border-radius: 8px; background: var(--install-surface); }
+    .install-button:hover:not(:disabled) { --install-surface: #e4efe6; --install-border: #c6dcca; }
+    .install-button:disabled { --install-surface: #f2f4f1; --install-border: #e8ece7; color: #7b887f; }
+    button:not(:disabled):active, .demo-summary:active { filter: brightness(.93); }
+    .preview-stage { flex: 1; display: grid; justify-items: center; align-content: center; gap: 13px; padding: 22px 14px 17px; }
+    .phone { display: flex; flex-direction: column; width: min(306px, 100%); height: 548px; border: 7px solid #222920; border-radius: 34px; box-shadow: 0 13px 35px #2637212b, 0 2px 8px #2637211a; overflow: hidden; background: #faf9f6; }
+    .phone-status { min-height: 37px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 16px 0; color: #27242b; background: var(--app-bg, #f9f7fc); font-size: 10px; font-weight: 750; }
+    .status-pill { width: 53px; height: 12px; border-radius: 8px; background: #242823; }
+    .status-symbols { min-width: 30px; display: flex; justify-content: flex-end; align-items: center; gap: 3px; }
+    .signal { font-size: 9px; letter-spacing: -2px; }
+    .battery { width: 13px; height: 7px; border: 1px solid currentColor; border-radius: 2px; position: relative; }
+    .battery::before { content: ''; position: absolute; inset: 1px; background: currentColor; border-radius: 1px; }
+    .battery::after { content: ''; position: absolute; right: -3px; height: 3px; width: 1px; top: 1px; background: currentColor; }
+    .phone-body { flex: 1; overflow: auto; min-height: 0; background: var(--app-bg, #f9f7fc); }
+    .phone-footer { height: 18px; flex: 0 0 auto; display: grid; place-items: center; background: var(--app-bg, #f9f7fc); }
+    .phone-footer span { width: 88px; height: 3px; border-radius: 4px; background: #2a272e; }
+    .device-note { min-height: 19px; display: flex; align-items: center; justify-content: center; gap: 6px; color: #4e5d4a; font-size: 11px; text-align: center; }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #63875a; flex: 0 0 auto; }
+    .app-view { padding: 15px 16px 13px; color: var(--app-text, #272531); font-family: var(--app-font, inherit); }
+    .app-top { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; min-width: 0; }
+    .app-top .app-icon { width: 36px; height: 36px; border-radius: 11px; }
+    .app-top h3 { margin: 0; color: var(--app-text, #272531); font-size: 19px; line-height: 1.25; font-weight: 750; letter-spacing: -.025em; overflow-wrap: anywhere; flex: 1; }
+    .app-add { width: 44px; height: 44px; margin: -3px -4px -3px 0; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; flex: 0 0 auto; padding: 0; }
+    .app-add .add-glyph { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--app-icon, #dcd4f7); color: var(--app-ink, #4b3a72); }
+    .app-add:hover .add-glyph { filter: brightness(.94); }
+    .date-group-title { margin: 0 0 8px; font-size: 12px; color: var(--app-muted, #5c5767); font-weight: 650; }
+    .date-list { display: grid; gap: 8px; }
+    .date-card { position: relative; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px; text-align: left; color: var(--app-text, #2b2832); border: 1px solid var(--app-border, #dedbe4); background: #fff; border-radius: 13px; min-height: 70px; padding: 10px 12px; overflow: hidden; }
+    .date-card:hover { border-color: var(--app-ink, #4b3a72); }
+    .date-main { display: grid; gap: 4px; min-width: 0; position: relative; z-index: 1; }
+    .date-main strong { font-size: 13px; overflow-wrap: anywhere; }
+    .date-main time { font-size: 10px; color: var(--app-muted, #585462); }
+    .date-count { display: grid; text-align: right; gap: 2px; flex: 0 0 auto; color: var(--app-ink, #4b3a72); position: relative; z-index: 1; }
+    .date-count strong { font-size: 19px; line-height: 1.1; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+    .date-count small { font-size: 9px; font-weight: 600; }
+    .date-card.featured { min-height: 134px; padding: 18px 13px; align-items: flex-start; margin-bottom: 4px; border: 0; background: var(--app-card, #e6ddfa); }
+    .date-card.featured::before, .date-card.featured::after { content: ''; position: absolute; z-index: 0; border: 1px solid var(--app-orbit, #9d85c46b); width: 192px; height: 74px; transform: rotate(-43deg); border-radius: 50%; right: -42px; top: 49px; }
+    .date-card.featured::after { transform: rotate(-43deg) translateY(12px); }
+    .featured .date-main strong { font-size: 15px; }
+    .featured .date-count { align-self: flex-end; text-align: right; }
+    .featured .date-count strong { font-size: 45px; }
+    .featured .date-count strong span { font-size: 16px; letter-spacing: 0; }
+    .featured .date-count .day-today { font-size: 19px; letter-spacing: 0; }
+    .compact .date-card { min-height: 54px; margin-bottom: 0; padding: 9px 12px; align-items: center; }
+    .compact .date-card::before, .compact .date-card::after { display: none; }
+    .compact .date-count { align-self: auto; }
+    .compact .date-count strong, .compact .date-count strong span { font-size: 18px; }
+    .empty-dates, .preview-loading { min-height: 145px; display: grid; justify-items: center; align-content: center; gap: 10px; text-align: center; border-radius: 16px; padding: 17px; color: #595364; background: #fff9; font-size: 12px; }
+    .empty-dates p, .preview-loading p { margin: 0; line-height: 1.5; }
+    .preview-loading { min-height: 100%; }
+    .spinner { width: 29px; height: 29px; border: 2px solid #d9e5cc; border-top-color: #587252; border-radius: 50%; animation: spin .75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .home-screen { min-height: 100%; background: radial-gradient(ellipse at bottom right, #cadfb9, transparent 70%), linear-gradient(155deg, #e9efda, #d2e3cf 75%, #e8edcd); padding: 23px 18px; color: #283b29; }
+    .home-screen h3 { font-size: 13px; margin: 0 0 32px; }
+    .home-app { display: grid; justify-items: center; gap: 8px; width: 100px; min-height: 87px; padding: 0 4px 9px; border: 0; background: none; color: #203623; text-align: center; }
+    .home-app:hover .app-icon { filter: brightness(.95); }
+    .home-app .app-icon { width: 59px; height: 59px; border-radius: 17px; box-shadow: 0 4px 9px #25342129; }
+    .home-app .calendar-icon { scale: 1.4; }
+    .home-app strong { font-size: 11px; overflow-wrap: anywhere; max-width: 94px; }
+    dialog { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 21px; width: min(420px, calc(100% - 28px)); max-height: calc(100dvh - 24px); padding: 22px; box-shadow: 0 15px 55px #101a1a31; overflow: auto; }
+    dialog::backdrop { background: #202b2a63; }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .dialog-head h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    .dialog-close { width: 44px; height: 44px; margin: -8px -8px -8px 0; border: 0; border-radius: 50%; background: transparent; color: #455443; font-size: 22px; }
+    .dialog-close:hover { background: #edf0e7; }
+    .dialog-app { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f3f5eb; border-radius: 12px; margin: 12px 0; color: #344135; font-size: 14px; overflow-wrap: anywhere; }
+    .platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: 11px; padding: 4px; background: #eef1e7; }
+    .platforms button { border: 1px solid transparent; min-height: 42px; background: transparent; color: #445440; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .platforms button[aria-pressed="true"] { border-color: #e0e5d8; background: #fff; color: #273a2b; }
+    .install-steps { margin: 14px 0; padding-left: 23px; color: #3d4940; font-size: 13px; line-height: 1.65; }
+    .install-steps li { margin: 6px 0; }
+    .dialog-hint { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 10px 0; }
+    .dialog-hint.error { color: #8b302d; }
+    .form-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+    .field { display: grid; gap: 7px; color: #3c4b3d; font-size: 13px; font-weight: 700; margin-top: 14px; }
+    .field input { min-height: 44px; width: 100%; min-width: 0; padding: 9px 11px; background: #fff; color: var(--ink); border: 1px solid #d8dfd4; border-radius: 9px; font-size: 16px; }
+    .delete-action { margin-right: auto; color: #873c37; }
+    .app-date-dialog { background: var(--app-bg); color: var(--app-text); font-family: var(--app-font, inherit); }
+    .app-date-dialog .field, .app-date-dialog .dialog-hint { color: var(--app-muted); }
+    .app-date-dialog .field input { border-color: var(--app-border); color: var(--app-text); }
+    .app-date-dialog .primary, .app-date-dialog .primary::before { background: var(--app-ink); }
+    .app-view :focus-visible, .app-date-dialog :focus-visible { outline-color: var(--app-ink); }
+    @media (min-width: 560px) {
+      :root[data-layout="phone"] { background: #e5ebe4; }
+      :root[data-layout="phone"] body { width: 390px; min-height: 100dvh; margin-inline: auto; background: var(--paper); box-shadow: 0 0 0 1px #29332412, 0 0 38px #2b35251c; }
+    }
+    @container appking (max-width: 815px) {
+      .shell { width: min(536px, calc(100% - 36px)); }
+      .masthead { min-height: 57px; gap: 8px; border-bottom: 1px solid var(--line); }
+      .library-open { border-color: transparent; background: transparent; color: var(--accent); }
+      .demo-summary { width: 44px; height: 44px; border: 0; border-radius: 10px; }
+      .library { min-height: 0; margin-top: 20px; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+      .library-heading { gap: 8px; align-items: center; }
+      .library-heading h1 { font-size: 26px; line-height: 1.28; font-weight: 650; letter-spacing: -.045em; }
+      .project-list { gap: 0; margin-top: 17px; overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+      .project-row { min-height: 65px; gap: 11px; padding: 8px 12px; background: transparent; border: 0; border-radius: 0; }
+      .project-row + .project-row { border-top: 1px solid var(--line); }
+      .project-row[aria-current="true"] { background: #f0f6ef; box-shadow: inset 2px 0 #639373; }
+      .project-row .app-icon { width: 34px; height: 34px; border-radius: 10px; }
+      .project-meta { gap: 3px; }
+      .project-meta strong { font-size: var(--type-body); font-weight: 600; }
+      .project-meta small { font-size: var(--type-meta); }
+      .project-arrow { color: #688273; }
+      .library-empty { padding: 24px 12px; border: 0; border-radius: 0; font-size: 13px; }
+      .project-context strong { font-weight: 650; }
+      .scene-nav { display: grid; grid-template-columns: 1fr 1fr; width: 92px; gap: 4px; margin: 4px auto 7px; }
+      .scene-nav button { display: flex; align-items: center; justify-content: center; gap: 6px; isolation: isolate; position: relative; min-height: 44px; color: var(--muted); font-size: var(--type-control); font-weight: 550; background: transparent; border: 0; border-radius: 9px; }
+      .scene-nav button[aria-pressed="true"] { color: var(--forest); font-weight: 650; }
+      .scene-nav button[aria-pressed="true"]::before { content: ''; position: absolute; z-index: -1; inset: 8px; border-radius: 7px; background: var(--tint); border: 1px solid #dae7db; }
+      .workbench { grid-template-columns: minmax(0, 1fr); min-height: 0; border-color: var(--line); border-radius: 13px; box-shadow: none; }
+      .workbench[data-tab="chat"] .preview-panel, .workbench[data-tab="preview"] .work-panel { display: none; }
+      .work-panel { border-right: 0; }
+      .work-panel .panel-bar { display: none; }
+      .panel-bar { min-height: 57px; padding: 6px 11px; }
+      .panel-bar .panel-title { gap: 7px; }
+      .panel-bar .panel-symbol { display: none; }
+      .panel-bar h2 { font-size: var(--type-body); font-weight: 650; }
+      .panel-bar #preview-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .badge { padding: 3px 6px; background: #edf2ed; color: #456052; font-size: 11px; }
+      .welcome { padding: 20px 15px 13px; }
+      .welcome h1 { margin-bottom: 8px; font-size: 25px; line-height: 1.35; letter-spacing: -.045em; font-weight: 650; }
+      .hero-mark { width: 34px; height: 34px; margin: 0 0 12px; border-radius: 10px; }
+      .sparkle { font-size: 21px; }
+      .sparkle::before { font-size: 8px; right: -6px; }
+      .example-area { margin-top: 15px; }
+      .example-button { min-height: 54px; margin-top: 6px; padding: 7px 9px; gap: 8px; border-radius: 9px; }
+      .example-button .app-icon { width: 29px; height: 29px; border-radius: 7px; }
+      .example-arrow { font-size: 15px; }
+      .messages { gap: 11px; padding: 13px 12px 12px; min-height: min(18vh, 125px); max-height: max(150px, calc(100dvh - 334px)); }
+      .message { font-size: var(--type-body); line-height: 1.6; }
+      .message.user { padding: 8px 10px; border-radius: 10px 10px 3px 10px; background: var(--tint); }
+      .response .brand-mark { width: 22px; height: 22px; border-radius: 6px; font-size: 13px; }
+      .response p { margin-top: 1px; margin-bottom: 3px; }
+      .result-card { margin-inline: 11px; padding: 5px 8px; border: 1px solid #e1e9e0; border-radius: 10px; background: #f6f9f5; }
+      .result-card .app-icon { width: 32px; height: 32px; border-radius: 9px; }
+      .result-meta { gap: 2px; }
+      .result-meta small { font-size: 11px; }
+      .result-meta strong { font-size: var(--type-control); font-weight: 650; }
+      .result-card .secondary { color: var(--accent); background: transparent; border-color: transparent; }
+      .composer-wrap { padding: 8px 11px 10px; }
+      .suggestions { gap: 4px 6px; margin-bottom: 6px; }
+      .chip { position: relative; isolation: isolate; min-height: 44px; padding-inline: 8px; border: 0; background: transparent; color: #3b5d4b; font-size: 11px; }
+      .chip::before { content: ''; position: absolute; z-index: -1; inset: 5px 0; background: #f5f8f4; border: 1px solid #e4eae3; border-radius: 12px; }
+      .chip:hover { background: transparent; }
+      .chip:hover::before { background: #ebf3ed; }
+      .composer { padding: 5px; border-color: #dbe5dc; border-radius: 11px; box-shadow: none; }
+      .composer textarea { padding-inline: 4px; }
+      .send { border-radius: 8px; color: #fff; }
+      .primary, .send { position: relative; isolation: isolate; }
+      .primary, .send, .primary:hover, .send:hover, .primary:disabled, .send:disabled { background: transparent; border-color: transparent; }
+      .primary::before, .send::before { content: ''; position: absolute; z-index: -1; inset: 3px -1px; border-radius: 8px; background: var(--forest); }
+      .primary:hover::before, .send:hover::before { background: #28543e; }
+      .primary:disabled::before, .send:disabled::before { background: #e8eee8; }
+      .helper { padding-top: 5px; }
+      .preview-panel, .preview-panel .panel-bar { background: var(--surface); }
+      .preview-stage { gap: 7px; padding: 9px; }
+      .phone { width: 100%; height: auto; min-height: 287px; border-width: 1px; border-color: #e0e8e2; border-radius: 11px; box-shadow: none; }
+      .phone-status, .phone-footer { display: none; }
+      .phone-body { overflow: visible; }
+      .app-view { padding: 11px 10px; }
+      .app-top { gap: 8px; margin-bottom: 11px; }
+      .app-top .app-icon { width: 32px; height: 32px; border-radius: 9px; }
+      .app-add .add-glyph { width: 28px; height: 28px; border-radius: 8px; }
+      .app-top h3 { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+      .app-add { margin: -4px -5px -4px 0; }
+      .date-group-title { margin-bottom: 6px; }
+      .date-list { gap: 6px; }
+      .date-card { min-height: 52px; border-radius: 12px; padding: 7px 9px; }
+      .date-main { gap: 3px; }
+      .date-main strong { font-size: var(--type-control); font-weight: 650; }
+      .date-main time { font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+      .date-count small { font-size: 11px; }
+      .date-count strong { font-weight: 650; letter-spacing: -.025em; }
+      .date-card.featured { min-height: 100px; margin-bottom: 1px; padding: 10px; }
+      .featured .date-count strong { font-size: 34px; line-height: 1; }
+      .featured .date-count strong span { font-size: 13px; }
+      .compact .date-card { min-height: 49px; padding: 6px 9px; }
+      .compact .date-count strong, .compact .date-count strong span { font-size: 17px; }
+      .device-note { font-size: 11px; }
+      .preview-stage > .text-button { min-height: 44px; margin: 0; font-size: 12px; }
+      dialog { width: min(362px, calc(100% - 20px)); border-radius: 14px; padding: 15px; }
+      .dialog-head { margin-bottom: 8px; }
+      .dialog-head h2 { font-size: 17px; }
+      .dialog-app { padding: 7px 8px; border-radius: 8px; margin: 8px 0; }
+      .dialog-app .app-icon { width: 31px; height: 31px; border-radius: 8px; }
+      .install-steps { margin-block: 10px; }
+    }
+    @container appking (max-width: 350px) {
+      .shell { width: calc(100% - 24px); }
+      .welcome h1 { font-size: 24px; }
+    }
+    @media (max-width: 480px) {
+      dialog { margin: auto auto max(8px, env(safe-area-inset-bottom)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .spinner, #send:disabled .send-arrow { animation: none; } }
+  
+    .pages-preview-label { margin: 0; padding: 8px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <p class="pages-preview-label">在线试用版 · AI 生成与安装为模拟</p>
+    <header class="masthead">
+      <button class="secondary library-open icon-button" type="button" id="library-open" aria-label="我的 App" title="我的 App" aria-pressed="false" aria-controls="library"><span class="ui-icon apps" aria-hidden="true"></span></button>
+      <div class="project-context" id="project-context" hidden><span class="visually-hidden">当前 App</span><strong id="context-name" tabindex="-1"></strong></div>
+      <details id="demo-menu">
+        <summary class="demo-summary" aria-label="演示状态" title="演示状态"><span class="ui-icon more" aria-hidden="true"></span></summary>
+        <div class="demo-menu">
+          <button type="button" data-demo="generation-error">模拟生成失败</button>
+          <button type="button" data-demo="empty-dates">模拟日期空列表</button>
+          <button type="button" data-demo="install-unavailable">模拟安装入口不可用</button>
+          <button type="button" data-demo="reset">返回创建页</button>
+        </div>
+      </details>
+    </header>
+    <section class="library" id="library" aria-labelledby="library-title" hidden>
+      <div class="library-content">
+        <div class="library-heading">
+          <h1 id="library-title" tabindex="-1">我的 App</h1>
+          <button class="primary icon-button" id="new-project" type="button" aria-label="新建 App" title="新建 App"><span class="ui-icon plus" aria-hidden="true"></span></button>
+        </div>
+        <div class="project-list" id="project-list"></div>
+      </div>
+    </section>
+    <nav class="scene-nav" id="scene-nav" aria-label="工作台视图">
+      <button type="button" id="chat-tab" aria-label="创作对话" title="创作对话" aria-pressed="true" aria-controls="chat-panel"><span class="ui-icon chat" aria-hidden="true"></span></button>
+      <button type="button" id="preview-tab" aria-label="应用预览" title="应用预览" aria-pressed="false" aria-controls="preview-panel"><span class="ui-icon device" aria-hidden="true"></span></button>
+    </nav>
+    <main class="workbench" id="workbench" data-tab="chat">
+      <section class="work-panel" id="chat-panel" aria-label="创作对话">
+        <div class="panel-bar"><div class="panel-title"><span class="panel-symbol" aria-hidden="true">✧</span><h2>创作对话</h2></div></div>
+        <div class="chat-body">
+          <div class="welcome" id="welcome">
+            <div class="hero-mark" aria-hidden="true"><span class="sparkle">✦</span></div>
+            <h1 id="create-title" tabindex="-1">你想做什么 App？</h1>
+            <div class="example-area">
+              <button class="example-button" id="example" type="button">
+                <span class="app-icon" aria-hidden="true"><span class="calendar-icon"></span></span>
+                <strong>重要日期倒计时</strong>
+                <span class="ui-icon chevron example-arrow" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+          <div class="messages" id="messages" role="log" aria-label="消息" hidden></div>
+          <div class="result-card" id="result-card" hidden>
+            <span class="app-icon" aria-hidden="true"><span class="calendar-icon"></span></span>
+            <span class="result-meta"><small id="result-version"></small><strong id="result-name"></strong></span>
+            <button class="secondary icon-button" type="button" id="view-result" aria-label="查看预览" title="查看预览"><span class="ui-icon device" aria-hidden="true"></span></button>
+          </div>
+          <div class="composer-wrap">
+            <div class="suggestions" id="suggestions" hidden>
+              <button class="chip" type="button" data-prompt="换成珊瑚色">换配色</button>
+              <button class="chip" type="button" data-prompt="把 App 改名为「值得期待」">改名称</button>
+            </div>
+            <form class="composer" id="composer">
+              <textarea id="prompt" aria-label="描述或修改 App" placeholder="描述你想做的 App…" rows="1" maxlength="1200" required></textarea>
+              <button class="send icon-button" type="submit" id="send" title="生成 App"><span id="send-label" class="visually-hidden">生成 App</span><span class="ui-icon send-arrow" aria-hidden="true"></span></button>
+            </form>
+            <div class="helper" id="composer-hint" role="status"></div>
+          </div>
+        </div>
+      </section>
+      <section class="preview-panel" id="preview-panel" aria-label="应用预览">
+        <div class="panel-bar">
+          <div class="panel-title"><span class="panel-symbol" aria-hidden="true">▯</span><h2 id="preview-title" tabindex="-1">应用预览</h2><span class="badge" id="version">样例</span></div>
+          <div class="preview-actions"><button class="icon-button install-button" type="button" id="install-open" aria-label="添加到主屏幕" title="添加到主屏幕" aria-haspopup="dialog" aria-controls="install-dialog" disabled><span class="ui-icon add-home" aria-hidden="true"><span class="add-mark"></span></span></button></div>
+        </div>
+        <div class="preview-stage">
+          <div class="phone" id="phone">
+            <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="status-pill"></span><span class="status-symbols"><span class="signal">▂▄▆</span><span class="battery"></span></span></div>
+            <div class="phone-body" id="phone-body"></div>
+            <div class="phone-footer" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="device-note" id="device-note"><span class="live-dot" aria-hidden="true"></span><span id="device-label"></span></div>
+          <button class="text-button" id="view-published" type="button" hidden>查看已发布版本</button>
+          <button class="text-button" id="return-preview" type="button" hidden>← 返回预览</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="install-dialog" aria-labelledby="install-title">
+    <div class="dialog-head"><h2 id="install-title">添加到主屏幕</h2><button class="dialog-close" data-close="install-dialog" type="button" aria-label="关闭安装说明">×</button></div>
+    <div class="dialog-app"><span class="app-icon" aria-hidden="true"><span class="calendar-icon"></span></span><strong id="install-app-name"></strong></div>
+    <div class="platforms" aria-label="选择手机系统">
+      <button id="platform-ios" type="button" data-platform="ios" aria-pressed="true">iPhone</button>
+      <button id="platform-android" type="button" data-platform="android" aria-pressed="false">Android</button>
+    </div>
+    <ol class="install-steps" id="install-steps"></ol>
+    <p class="dialog-hint" id="install-hint" role="status"></p>
+    <div class="form-actions"><button class="primary" type="button" id="simulate-install">模拟发布并添加</button></div>
+  </dialog>
+
+  <dialog id="date-dialog" class="app-date-dialog" aria-labelledby="date-dialog-title">
+    <form id="date-form">
+      <div class="dialog-head"><h2 id="date-dialog-title">添加日期</h2><button class="dialog-close" data-close="date-dialog" type="button" aria-label="关闭日期表单">×</button></div>
+      <label class="field">名称<input id="date-name" type="text" maxlength="70" required placeholder="例如：搬家日"></label>
+      <label class="field">日期<input id="date-value" type="date" min="1900-01-01" max="9999-12-31" required></label>
+      <div class="form-actions">
+        <button class="secondary delete-action" type="button" id="delete-date" hidden>删除</button>
+        <button class="secondary" type="button" data-close="date-dialog">取消</button>
+        <button class="primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-dialog" class="app-date-dialog" aria-labelledby="delete-title">
+    <div class="dialog-head"><h2 id="delete-title">删除日期？</h2><button class="dialog-close" data-close="delete-dialog" type="button" aria-label="关闭删除确认">×</button></div>
+    <p class="dialog-hint" id="delete-hint"></p>
+    <div class="form-actions">
+      <button class="secondary" type="button" id="cancel-delete">取消</button>
+      <button class="danger" type="button" id="confirm-delete">删除日期</button>
+    </div>
+  </dialog>
+
+  <script>
+    const byId = id => document.getElementById(id);
+    const promptInput = byId('prompt');
+    const html = value => String(value).replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+    const storageKey = 'appking-design-20261203';
+    const examplePrompt = '做一个叫「我的重要日子」的 App，可以添加重要日期，并显示还剩几天。';
+    const appIcon = '<span class="app-icon" aria-hidden="true"><span class="calendar-icon"></span></span>';
+    const themes = {
+      violet: { background: '#f9f7fc', icon: '#e4dbf9', card: '#e9e1fd', ink: '#503e74', orbit: '#9d85c46b', label: '淡紫色' },
+      teal: { background: '#f3f9f6', icon: '#cfece3', card: '#d9f0e7', ink: '#255a50', orbit: '#539e8b70', label: '青绿色' },
+      blue: { background: '#f3f7fc', icon: '#d4e5f9', card: '#dce9fb', ink: '#2c4d75', orbit: '#5f82a672', label: '蓝色' },
+      coral: { background: '#fff7ef', icon: '#f4d9cb', card: '#f7dbc9', ink: '#893f32', orbit: '#b9675170', font: '"Noto Serif SC", "Songti SC", SimSun, serif', label: '珊瑚色' },
+      monochrome: { background: '#f7f7f6', icon: '#e0e2df', card: '#e7e9e6', ink: '#333a36', orbit: '#72807670', label: '黑白配色' }
+    };
+    const platforms = {
+      ios: ['用 Safari 打开生成的 App。', '点按「分享」，选择「添加到主屏幕」。', '选择作为网页 App 打开，再点按「添加」。'],
+      android: ['用 Chrome 打开生成的 App。', '打开 Chrome 菜单，选择安装网页应用的入口。', '点按「安装」确认添加。']
+    };
+    const workspace = loadWorkspace();
+    const projects = workspace.projects;
+    let app = projects.find(project => project.id === workspace.activeId) || null;
+    let messages = app?.messages || [];
+    let pending = false;
+    let requestNumber = 0;
+    let deviceView = 'preview';
+    let currentPlatform = /Android/.test(navigator.userAgent) ? 'android' : 'ios';
+    let previewEmpty = false;
+    let installUnavailable = false;
+    let selectedDateId = null;
+    let formOrigin = null;
+
+    function dateKey(offset = 0) {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function dateDifference(value) {
+      const toCalendarStamp = key => Date.UTC(...key.split('-').map((number, index) => Number(number) - (index === 1 ? 1 : 0)));
+      return Math.round((toCalendarStamp(value) - toCalendarStamp(dateKey())) / 86400000);
+    }
+
+    function sampleDates() {
+      return [
+        { id: 'trip', name: '京都旅行', date: dateKey(24) },
+        { id: 'birthday', name: '妈妈的生日', date: dateKey(38) },
+        { id: 'project', name: '项目交付', date: dateKey(76) }
+      ];
+    }
+
+    function projectId() {
+      return typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    function loadWorkspace() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (Array.isArray(saved?.projects)) return saved;
+        if (saved && typeof saved.name === 'string' && Array.isArray(saved.dates) && Object.hasOwn(themes, saved.theme)) {
+          const id = projectId();
+          const messages = [{ role: 'assistant', text: `「${saved.name}」已就绪。你可以继续预览或用对话修改。` }];
+          return { projects: [{ ...saved, id, messages }], activeId: id };
+        }
+      } catch { /* The prototype also works in memory when storage is unavailable. */ }
+      return { projects: [], activeId: null };
+    }
+
+    function saveApp() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ projects, activeId: app?.id ?? null }));
+      } catch { /* Keep the interaction available for this browser session. */ }
+    }
+
+    function renderLibrary() {
+      byId('new-project').disabled = pending;
+      if (!projects.length) {
+        byId('project-list').innerHTML = '<div class="library-empty">还没有创建的 App</div>';
+        return;
+      }
+      const nameCounts = new Map();
+      for (const project of projects) nameCounts.set(project.name, (nameCounts.get(project.name) || 0) + 1);
+      byId('project-list').innerHTML = [...projects].reverse().map(project => {
+        const status = project.published
+          ? `已发布版本 ${project.published.version}${project.published.version < project.version ? ` · 草稿版本 ${project.version}` : ''}`
+          : `草稿版本 ${project.version}`;
+        const current = project.id === app?.id;
+        const identifier = nameCounts.get(project.name) > 1 ? ` · 编号 ${project.id.slice(-6)}` : '';
+        const theme = themes[project.theme];
+        return `<button class="project-row" type="button" data-project="${html(project.id)}"${current ? ' aria-current="true"' : ''}${pending ? ' disabled' : ''} style="--app-icon:${theme.icon};--app-ink:${theme.ink}">${appIcon}<span class="project-meta"><strong>${html(project.name)}</strong><small>${html(`${status}${identifier}${current ? ' · 当前编辑' : ''}`)}</small></span><span class="ui-icon chevron project-arrow" aria-hidden="true"></span></button>`;
+      }).join('');
+    }
+
+    function setLibrary(open) {
+      byId('library').hidden = !open;
+      byId('library-open').setAttribute('aria-pressed', open);
+      byId('scene-nav').hidden = open;
+      byId('workbench').hidden = open;
+      byId('project-context').hidden = open || !app;
+      if (open) {
+        renderLibrary();
+        byId('library-title').focus();
+      }
+    }
+
+    function openProject(id) {
+      if (pending) return;
+      app = projects.find(project => project.id === id) || null;
+      messages = app?.messages || [];
+      deviceView = 'preview';
+      previewEmpty = false;
+      selectedDateId = null;
+      setPromptValue('');
+      setHint('');
+      setLibrary(false);
+      setTab('chat');
+      renderChat();
+      renderPreview();
+      saveApp();
+      if (app) byId('context-name').focus();
+      else byId('create-title').focus();
+    }
+
+    function setTab(tab, focusPreview = false) {
+      byId('workbench').dataset.tab = tab;
+      byId('chat-tab').setAttribute('aria-pressed', tab === 'chat');
+      byId('preview-tab').setAttribute('aria-pressed', tab === 'preview');
+      if (focusPreview) byId('preview-title').focus();
+    }
+
+    function applyTheme(element, key) {
+      const theme = themes[key];
+      element.style.setProperty('--app-bg', theme.background);
+      element.style.setProperty('--app-icon', theme.icon);
+      element.style.setProperty('--app-card', theme.card);
+      element.style.setProperty('--app-ink', theme.ink);
+      element.style.setProperty('--app-orbit', theme.orbit);
+      element.style.setProperty('--app-font', theme.font || '');
+      element.style.setProperty('--app-text', `color-mix(in srgb, ${theme.ink} 43%, #191919)`);
+      element.style.setProperty('--app-muted', `color-mix(in srgb, ${theme.ink} 65%, #535353)`);
+      element.style.setProperty('--app-border', `color-mix(in srgb, ${theme.ink} 19%, ${theme.background})`);
+    }
+
+    function dateCard(entry, featured, editable) {
+      const days = dateDifference(entry.date);
+      const dayLabel = days > 0 ? '还有' : days < 0 ? '已过' : '';
+      const accessibleCount = days === 0 ? '就是今天' : `${dayLabel} ${Math.abs(days)} 天`;
+      const displayedCount = days === 0 ? '<strong class="day-today">就是今天</strong>' : `<small>${dayLabel}</small><strong>${Math.abs(days)}<span> 天</span></strong>`;
+      const content = `<span class="date-main"><strong>${html(entry.name)}</strong><time datetime="${html(entry.date)}">${html(entry.date.replaceAll('-', '.'))}</time></span><span class="date-count" aria-hidden="true">${displayedCount}</span>`;
+      const attributes = `class="date-card${featured ? ' featured' : ''}" aria-label="${html(`${entry.name}，${entry.date}，${accessibleCount}`)}"`;
+      if (editable) return `<button type="button" ${attributes} data-edit="${html(entry.id)}">${content}</button>`;
+      return `<div ${attributes}>${content}</div>`;
+    }
+
+    function renderPreview() {
+      const publication = deviceView !== 'preview' && app?.published;
+      const demo = publication ? { ...app, ...publication } : app || { name: '我的重要日子', theme: 'violet', compact: false, dates: sampleDates() };
+      const phone = byId('phone');
+      const phoneBody = byId('phone-body');
+      applyTheme(phone, demo.theme);
+      applyTheme(byId('date-dialog'), demo.theme);
+      applyTheme(byId('delete-dialog'), demo.theme);
+      if (app) applyTheme(byId('install-dialog'), app.theme);
+      byId('version').textContent = publication ? `已发布 ${publication.version}` : app ? `版本 ${app.version}` : '样例';
+      byId('install-open').disabled = !app || pending;
+      byId('return-preview').hidden = deviceView === 'preview';
+      byId('view-published').hidden = deviceView !== 'preview' || !app?.published;
+      if (pending && !app) {
+        phoneBody.innerHTML = '<div class="preview-loading"><span class="spinner" aria-hidden="true"></span><p>正在生成应用预览…</p></div>';
+        byId('device-label').textContent = '';
+        return;
+      }
+      if (deviceView === 'home' && publication) {
+        phoneBody.innerHTML = `<div class="home-screen"><h3>模拟主屏幕</h3><button class="home-app" id="home-app" type="button">${appIcon}<strong>${html(publication.name)}</strong></button></div>`;
+        byId('device-label').textContent = '';
+        return;
+      }
+      const dates = !publication && previewEmpty ? [] : [...demo.dates].sort((first, second) => {
+        const pastGroup = Number(dateDifference(first.date) < 0) - Number(dateDifference(second.date) < 0);
+        return pastGroup || first.date.localeCompare(second.date);
+      });
+      const add = app ? '<button class="app-add" id="add-date" type="button" aria-label="添加日期"><span class="add-glyph" aria-hidden="true"><span class="ui-icon plus"></span></span></button>' : '';
+      const entries = dates.length ? `<div class="date-list">${dates.map((date, index) => dateCard(date, index === 0, Boolean(app))).join('')}</div>` : '<div class="empty-dates"><p>还没有重要日期</p><button class="secondary" id="first-date" type="button">添加日期</button></div>';
+      phoneBody.innerHTML = `<div class="app-view${demo.compact ? ' compact' : ''}"><div class="app-top">${appIcon}<h3>${html(demo.name)}</h3>${add}</div><p class="date-group-title">重要日期</p>${entries}</div>`;
+      byId('device-label').textContent = deviceView === 'launched' ? '从主屏幕打开' : pending ? '修改中' : '';
+    }
+
+    function renderChat() {
+      byId('welcome').hidden = messages.length > 0;
+      const log = byId('messages');
+      log.hidden = !messages.length;
+      log.innerHTML = messages.map((message, index) => {
+        if (message.role === 'user') return `<div class="message user">${html(message.text)}</div>`;
+        const isError = message.role === 'error';
+        const retry = isError ? `<button class="text-button" type="button" data-retry="${index}">重试</button>` : '';
+        return `<div class="message response${isError ? ' error' : ''}"><span class="brand-mark" aria-hidden="true">✦</span><div><p>${html(message.text)}</p>${retry}</div></div>`;
+      }).join('');
+      log.scrollTop = log.scrollHeight;
+      byId('send').disabled = pending;
+      promptInput.readOnly = pending;
+      byId('send-label').textContent = pending ? (app ? '修改中…' : '生成中…') : (app ? '发送修改' : '生成 App');
+      byId('send').title = byId('send-label').textContent;
+      promptInput.placeholder = app ? '说说想怎么改…' : '描述你想做的 App…';
+      byId('suggestions').hidden = !app || pending;
+      byId('result-card').hidden = !app;
+      byId('project-context').hidden = byId('workbench').hidden || !app;
+      if (app) {
+        applyTheme(byId('result-card'), app.theme);
+        byId('result-version').textContent = `版本 ${app.version}`;
+        byId('result-name').textContent = app.name;
+        byId('context-name').textContent = app.name;
+        byId('context-name').title = app.name;
+      }
+      if (!byId('library').hidden) renderLibrary();
+    }
+
+    function setHint(text, error = false) {
+      const hint = byId('composer-hint');
+      hint.textContent = text;
+      hint.classList.toggle('error', error);
+    }
+
+    function fitPromptHeight() {
+      if (!promptInput.clientWidth) return;
+      promptInput.style.height = 'auto';
+      promptInput.style.height = `${promptInput.scrollHeight}px`;
+    }
+
+    function setPromptValue(text) {
+      promptInput.value = text;
+      fitPromptHeight();
+    }
+
+    function fillPrompt(text) {
+      setPromptValue(text);
+      promptInput.focus();
+      promptInput.setSelectionRange(text.length, text.length);
+    }
+
+    function readName(prompt) {
+      const quoted = prompt.match(/(?:叫|改名(?:为|叫)?|命名(?:为)?|名称(?:改为|是)?)[\s：:]*[「『“"《]([^」』”"》]{1,40})[」』”"》]/u);
+      const plain = prompt.match(/(?:叫|改名为|命名为|名称改为)[\s：:]*([^，。,.！!；;\n]{1,40}?)(?:的\s*(?:App|应用)|[，。,.！!；;\n]|$)/iu);
+      return (quoted?.[1] || plain?.[1] || '').trim();
+    }
+
+    function readAppearance(prompt, current) {
+      const color = [
+        [/青绿|绿色|薄荷|teal/i, 'teal'], [/紫色|淡紫|薰衣草|violet/i, 'violet'],
+        [/蓝色|海蓝|blue/i, 'blue'], [/橙色|珊瑚|粉色|coral/i, 'coral'], [/黑白|灰色|monochrome/i, 'monochrome']
+      ].find(([pattern]) => pattern.test(prompt));
+      let compact = current.compact;
+      if (/宽松|大卡片|恢复卡片|卡片放大/.test(prompt)) compact = false;
+      if (/紧凑|精简|卡片缩小|小卡片/.test(prompt)) compact = true;
+      return { name: readName(prompt) || current.name, theme: color?.[1] || current.theme, compact };
+    }
+
+    function submitPrompt(prompt, fail = false) {
+      if (pending || !prompt.trim()) return;
+      pending = true;
+      const request = ++requestNumber;
+      messages.push({ role: 'user', text: prompt });
+      setPromptValue('');
+      setHint(app ? '修改中…' : '生成中…');
+      deviceView = 'preview';
+      renderChat();
+      renderPreview();
+
+      window.setTimeout(() => {
+        if (request !== requestNumber) return;
+        pending = false;
+        setHint('');
+        if (fail) {
+          messages.push({ role: 'error', prompt, text: app ? '修改暂时失败。当前版本仍可使用。' : '生成暂时失败。可以用刚才的描述重试。' });
+        } else if (!app && !/日期|倒计时|日子|还剩|countdown/i.test(prompt)) {
+          messages.push({ role: 'assistant', text: '已填入倒计时示例，可以编辑后发送。' });
+          setPromptValue(examplePrompt);
+        } else if (!app) {
+          const appearance = readAppearance(prompt, { name: '我的重要日子', theme: 'violet', compact: false });
+          app = { ...appearance, id: projectId(), version: 1, dates: sampleDates(), messages };
+          projects.push(app);
+          messages.push({ role: 'assistant', text: `「${app.name}」已生成。` });
+        } else {
+          const next = readAppearance(prompt, app);
+          const changes = [];
+          if (next.name !== app.name) changes.push(`改名为「${next.name}」`);
+          if (next.theme !== app.theme) changes.push(`换成${themes[next.theme].label}`);
+          if (next.compact !== app.compact) changes.push(next.compact ? '使用紧凑卡片' : '使用宽松卡片');
+          if (changes.length) {
+            Object.assign(app, next, { version: app.version + 1 });
+            messages.push({ role: 'assistant', text: `已${changes.join('，')}。` });
+          } else {
+            messages.push({ role: 'assistant', text: '试试指定一个新名称、切换一种配色，或把日期卡片改得更紧凑。' });
+          }
+        }
+        saveApp();
+        renderChat();
+        renderPreview();
+      }, 650);
+    }
+
+    function updateInstall() {
+      byId('install-app-name').textContent = app.name;
+      for (const button of byId('install-dialog').querySelectorAll('[data-platform]')) {
+        button.setAttribute('aria-pressed', button.dataset.platform === currentPlatform);
+      }
+      byId('install-steps').innerHTML = platforms[currentPlatform].map(step => `<li>${html(step)}</li>`).join('');
+      const hint = byId('install-hint');
+      hint.classList.toggle('error', installUnavailable);
+      hint.textContent = installUnavailable
+        ? '当前浏览器没有显示安装入口。请用上方指定的浏览器打开，再查看菜单。'
+        : `将当前 App 的版本 ${app.version} 模拟发布并添加到主屏幕。实际添加由手机浏览器确认。`;
+      byId('simulate-install').disabled = installUnavailable;
+    }
+
+    function openDateForm(id, origin) {
+      selectedDateId = id;
+      formOrigin = origin;
+      const date = app.dates.find(entry => entry.id === id);
+      byId('date-dialog-title').textContent = date ? '编辑日期' : '添加日期';
+      byId('date-name').value = date?.name || '';
+      byId('date-name').setCustomValidity('');
+      byId('date-value').value = date?.date || dateKey(1);
+      byId('delete-date').hidden = !date;
+      byId('date-dialog').showModal();
+      byId('date-name').focus();
+    }
+
+    function focusPreviewControl(id) {
+      const control = id && byId('phone-body').querySelector(`[data-edit="${CSS.escape(id)}"]`);
+      (control || byId('add-date') || byId('preview-title')).focus();
+    }
+
+    byId('example').addEventListener('click', () => fillPrompt(examplePrompt));
+    byId('library-open').addEventListener('click', () => setLibrary(byId('library').hidden));
+    byId('new-project').addEventListener('click', () => openProject(null));
+    byId('project-list').addEventListener('click', event => {
+      const button = event.target.closest('[data-project]');
+      if (button) openProject(button.dataset.project);
+    });
+    byId('chat-tab').addEventListener('click', () => setTab('chat'));
+    byId('preview-tab').addEventListener('click', () => setTab('preview'));
+    byId('view-result').addEventListener('click', () => setTab('preview', true));
+    byId('suggestions').addEventListener('click', event => {
+      const button = event.target.closest('[data-prompt]');
+      if (button) fillPrompt(button.dataset.prompt);
+    });
+    promptInput.addEventListener('input', fitPromptHeight);
+    let promptWidth = 0;
+    new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width === promptWidth) return;
+      promptWidth = width;
+      fitPromptHeight();
+    }).observe(promptInput);
+    document.fonts.ready.then(fitPromptHeight);
+
+    promptInput.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey) || event.isComposing) return;
+      event.preventDefault();
+      byId('composer').requestSubmit();
+    });
+    byId('composer').addEventListener('submit', event => {
+      event.preventDefault();
+      submitPrompt(promptInput.value.trim());
+    });
+
+    byId('messages').addEventListener('click', event => {
+      const button = event.target.closest('[data-retry]');
+      if (button) submitPrompt(messages[Number(button.dataset.retry)].prompt);
+    });
+
+    byId('install-open').addEventListener('click', () => {
+      updateInstall();
+      byId('install-dialog').showModal();
+    });
+    byId('install-dialog').addEventListener('click', event => {
+      const button = event.target.closest('[data-platform]');
+      if (!button) return;
+      currentPlatform = button.dataset.platform;
+      updateInstall();
+    });
+    byId('simulate-install').addEventListener('click', () => {
+      const { name, theme, compact, version } = app;
+      app.published = { name, theme, compact, version };
+      saveApp();
+      byId('install-dialog').close();
+      deviceView = 'home';
+      renderPreview();
+      byId('home-app').focus();
+    });
+    byId('view-published').addEventListener('click', () => {
+      deviceView = 'home';
+      renderPreview();
+      byId('home-app').focus();
+    });
+    byId('return-preview').addEventListener('click', () => {
+      deviceView = 'preview';
+      renderPreview();
+      byId('preview-title').focus();
+    });
+
+    byId('phone-body').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !app) return;
+      if (button.id === 'home-app') {
+        deviceView = 'launched';
+        renderPreview();
+        focusPreviewControl();
+      } else if (button.id === 'add-date' || button.id === 'first-date' || button.dataset.edit) {
+        openDateForm(button.dataset.edit || null, button);
+      }
+    });
+    byId('date-name').addEventListener('input', () => byId('date-name').setCustomValidity(''));
+    byId('date-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const name = byId('date-name').value.trim();
+      if (!name) {
+        byId('date-name').setCustomValidity('请输入日期名称。');
+        byId('date-name').reportValidity();
+        return;
+      }
+      const id = selectedDateId || `date-${Date.now()}`;
+      const record = { id, name, date: byId('date-value').value };
+      const existing = app.dates.findIndex(entry => entry.id === id);
+      if (existing < 0) app.dates.push(record);
+      else app.dates[existing] = record;
+      previewEmpty = false;
+      saveApp();
+      byId('date-dialog').close();
+      renderPreview();
+      focusPreviewControl(id);
+    });
+
+    byId('delete-date').addEventListener('click', () => {
+      const date = app.dates.find(entry => entry.id === selectedDateId);
+      byId('delete-hint').textContent = `「${date.name}」将从日期列表移除。`;
+      byId('date-dialog').close();
+      byId('delete-dialog').showModal();
+      byId('cancel-delete').focus();
+    });
+    byId('cancel-delete').addEventListener('click', () => byId('delete-dialog').close());
+    byId('confirm-delete').addEventListener('click', () => {
+      app.dates = app.dates.filter(entry => entry.id !== selectedDateId);
+      saveApp();
+      byId('delete-dialog').close();
+      renderPreview();
+      focusPreviewControl();
+    });
+    byId('date-dialog').addEventListener('close', () => { if (formOrigin?.isConnected && !byId('delete-dialog').open) formOrigin.focus(); });
+    for (const button of document.querySelectorAll('[data-close]')) {
+      button.addEventListener('click', () => byId(button.dataset.close).close());
+    }
+
+    byId('demo-menu').addEventListener('click', event => {
+      const action = event.target.closest('[data-demo]')?.dataset.demo;
+      if (!action) return;
+      byId('demo-menu').open = false;
+      if (action === 'reset') {
+        requestNumber++;
+        pending = false;
+        installUnavailable = false;
+        openProject(null);
+      } else if (action === 'generation-error') {
+        setLibrary(false);
+        setTab('chat');
+        submitPrompt(app ? '把日期卡片改成紧凑布局。' : examplePrompt, true);
+      } else if (!app || pending) {
+        setLibrary(false);
+        setTab('chat');
+        setHint('先生成一个 App，再体验该状态。', true);
+        byId('prompt').focus();
+      } else if (action === 'empty-dates') {
+        previewEmpty = !previewEmpty;
+        deviceView = 'preview';
+        setLibrary(false);
+        renderPreview();
+        setTab('preview', true);
+      } else if (action === 'install-unavailable') {
+        installUnavailable = true;
+        setLibrary(false);
+        setTab('preview');
+        updateInstall();
+        byId('install-dialog').showModal();
+      }
+    });
+    byId('install-dialog').addEventListener('close', () => { installUnavailable = false; });
+
+    renderChat();
+    renderPreview();
+  </script>
+</body>
+</html>
